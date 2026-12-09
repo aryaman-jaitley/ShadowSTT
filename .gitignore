@@ -1,0 +1,13 @@
+node_modules/
+app/dist/
+app/src-tauri/target/
+app/src-tauri/gen/
+engine/
+models/
+*.wav
+!bench/test-en.wav
+!bench/kage/s*.wav
+!bench/kage/hey-kage.wav
+!bench/kage/kage-request.wav
+.env
+*.log
