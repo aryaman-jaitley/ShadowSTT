@@ -16,6 +16,32 @@ pub const LLM_MODEL: &str = "qwen2.5-3b-instruct-q4_k_m.gguf";
 /// A starting hint written with fillers in it, so Whisper is less likely to delete them.
 pub const FILLER_PROMPT: &str = "Umm, so, uh, I was, hmm, thinking. Haan, matlab, uh, okay.";
 
+/// The hint for dictation: fillers, plus your own words (names etc.) so Whisper spells them
+/// your way. Whisper reads the hint as "text that came just before", so words in it are
+/// much more likely to be written exactly like that.
+pub fn dictation_prompt(words: &[String]) -> String {
+    let words: Vec<&str> = words.iter().map(|w| w.trim()).filter(|w| !w.is_empty()).collect();
+    if words.is_empty() {
+        FILLER_PROMPT.to_string()
+    } else {
+        format!("{FILLER_PROMPT} {}.", words.join(", "))
+    }
+}
+
+/// Writes your words exactly as you typed them in the list ("cekura" -> "Cekura").
+pub fn fix_word_case(text: &str, words: &[String]) -> String {
+    let mut out = Vec::new();
+    for token in text.split(' ') {
+        let core: String = token.chars().filter(|c| c.is_alphanumeric()).collect();
+        let fixed = words.iter().map(|w| w.trim()).find(|w| !w.is_empty() && !w.contains(' ') && w.eq_ignore_ascii_case(&core));
+        out.push(match fixed {
+            Some(w) => token.replacen(core.as_str(), w, 1),
+            None => token.to_string(),
+        });
+    }
+    out.join(" ")
+}
+
 const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
 
 pub struct Engine {

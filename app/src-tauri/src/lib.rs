@@ -500,6 +500,7 @@ fn start_dictation(app: &AppHandle, backfill: f32) -> u64 {
     let session = st.session.fetch_add(1, Ordering::SeqCst) + 1;
     st.bar_closed.store(false, Ordering::SeqCst);
     let language = current_settings(app).whisper_language().to_string();
+    let prompt = engine::dictation_prompt(&current_settings(app).custom_words);
     eprintln!("[shadowstt] hotkey down, session {session}, mic ok: {}", st.recorder.is_ok());
     st.recorder.start_with_backfill(backfill);
     *st.started.lock().unwrap() = Instant::now();
@@ -553,7 +554,7 @@ fn start_dictation(app: &AppHandle, backfill: f32) -> u64 {
             if secs > LIVE_WINDOW_SECONDS {
                 let cut = audio::quietest_point(open, 14 * rate, open.len() - rate / 2);
                 if let Ok(wav) = audio::wav_bytes(&open[..cut]) {
-                    if let Ok(t) = engine::transcribe(engine::LIVE_PORT, &wav, &language, engine::FILLER_PROMPT) {
+                    if let Ok(t) = engine::transcribe(engine::LIVE_PORT, &wav, &language, &prompt) {
                         if t.is_expected_language() && !t.text.is_empty() {
                             if !committed.is_empty() {
                                 committed.push(' ');
@@ -567,7 +568,7 @@ fn start_dictation(app: &AppHandle, backfill: f32) -> u64 {
                 continue;
             }
             let Ok(wav) = audio::wav_bytes(open) else { continue };
-            if let Ok(t) = engine::transcribe(engine::LIVE_PORT, &wav, &language, engine::FILLER_PROMPT) {
+            if let Ok(t) = engine::transcribe(engine::LIVE_PORT, &wav, &language, &prompt) {
                 if t.is_expected_language() && live() {
                     let text = match (committed.is_empty(), t.text.is_empty()) {
                         (true, _) => t.text,
@@ -593,6 +594,7 @@ fn on_hotkey_up(app: &AppHandle) {
     let released_at = Instant::now();
     let cfg = current_settings(app);
     let language = cfg.whisper_language().to_string();
+    let prompt = engine::dictation_prompt(&cfg.custom_words);
     let app = app.clone();
     std::thread::spawn(move || {
         let st = app.state::<AppState>();
@@ -644,14 +646,14 @@ fn on_hotkey_up(app: &AppHandle) {
             })
         };
         let t_final = Instant::now();
-        let final_t = match engine::transcribe(engine::FINAL_PORT, &wav, &language, engine::FILLER_PROMPT) {
+        let final_t = match engine::transcribe(engine::FINAL_PORT, &wav, &language, &prompt) {
             Ok(t) => t,
             // The engine may have stopped: start it again and retry once.
             Err(first) => {
                 eprintln!("[shadowstt] final pass failed ({first}); restarting engine and retrying");
                 emit_state(&app, StatePayload { state: "finishing", seconds: Some(seconds), message: Some("Restarting the speech engine…".into()), ..Default::default() });
                 let restarted = st.engine.get().map(|e| e.ensure().is_ok()).unwrap_or(false);
-                match restarted.then(|| engine::transcribe(engine::FINAL_PORT, &wav, &language, engine::FILLER_PROMPT)) {
+                match restarted.then(|| engine::transcribe(engine::FINAL_PORT, &wav, &language, &prompt)) {
                     Some(Ok(t)) => t,
                     _ => return fail("The speech engine isn't responding. It's restarting; try again in a few seconds."),
                 }
@@ -670,7 +672,7 @@ fn on_hotkey_up(app: &AppHandle) {
         if !heard_speech || !final_t.is_expected_language() {
             return fail("Didn't hear any speech.");
         }
-        let raw = final_t.text;
+        let raw = engine::fix_word_case(&final_t.text, &cfg.custom_words);
         eprintln!("[shadowstt] final text in {} ms: {raw}", released_at.elapsed().as_millis());
         let text = if cfg.keep_fillers { raw.clone() } else { engine::remove_fillers(&raw) };
         if text.is_empty() {

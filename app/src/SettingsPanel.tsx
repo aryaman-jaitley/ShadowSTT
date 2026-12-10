@@ -48,6 +48,20 @@ function Row({ title, hint, children }: { title: string; hint?: string; children
   );
 }
 
+function WordsBox({ words, onSave }: { words: string[]; onSave: (w: string[]) => void }) {
+  const [text, setText] = useState(words.join(", "));
+  useEffect(() => setText(words.join(", ")), [words.join("|")]);
+  const commit = () => {
+    const w = text.split(",").map((x) => x.trim()).filter(Boolean);
+    if (w.join("|") !== words.join("|")) onSave(w);
+  };
+  return (
+    <input className="words" value={text} onChange={(e) => setText(e.target.value)} onBlur={commit}
+      onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
+      placeholder="Kage, ShadowSTT, Cekura, Priya" aria-label="Your words" />
+  );
+}
+
 export default function SettingsPanel() {
   const [s, setS] = useState<Settings | null>(null);
   const [mics, setMics] = useState<string[]>([]);
@@ -126,6 +140,13 @@ export default function SettingsPanel() {
         </Row>
         <Row title="Keep um and uh in the pasted text" hint="Off: they're removed before pasting.">
           <Switch label="Keep um and uh in the pasted text" checked={s.keep_fillers} onChange={(v) => save({ keep_fillers: v })} />
+        </Row>
+      </div>
+
+      <div className="group">
+        <h3>Your words</h3>
+        <Row title="Names and words to spell your way" hint="Separate with commas. ShadowSTT hints these to the speech model and writes them exactly like this.">
+          <WordsBox words={s.custom_words} onSave={(w) => save({ custom_words: w })} />
         </Row>
       </div>
 

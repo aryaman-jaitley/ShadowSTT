@@ -30,6 +30,8 @@ pub struct Settings {
     pub kage_mode: String,
     /// After Kage types something, press Enter (sends it, e.g. to Claude).
     pub kage_enter: bool,
+    /// Your words: names and terms ShadowSTT should always spell your way.
+    pub custom_words: Vec<String>,
 }
 
 impl Default for Settings {
@@ -47,6 +49,7 @@ impl Default for Settings {
             hands_free: false,
             kage_mode: "dictate".into(),
             kage_enter: false,
+            custom_words: vec!["Kage".into(), "ShadowSTT".into()],
         }
     }
 }

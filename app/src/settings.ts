@@ -13,6 +13,7 @@ export type Settings = {
   hands_free: boolean;
   kage_mode: "dictate" | "agent";
   kage_enter: boolean;
+  custom_words: string[];
 };
 
 export const getSettings = () => invoke<Settings>("get_settings");
