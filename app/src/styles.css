@@ -118,6 +118,24 @@ button.primary:hover { background: #7a6af0; }
 .live-dot { display: inline-block; width: 7px; height: 7px; margin-left: 7px; border-radius: 50%; background: var(--kage); vertical-align: middle; animation: blink 1.6s infinite; }
 @media (prefers-reduced-motion: reduce) { .kage-orb.on, .live-dot { animation: none; } }
 
+/* test lab */
+.lab { display: grid; gap: 14px; }
+.seg.big button { padding: 8px 16px; font-size: 14px; }
+.labbar { height: 10px; border-radius: 5px; background: rgba(127,127,127,0.15); overflow: hidden; }
+.labbar i { display: block; height: 100%; background: var(--ok); transition: width 0.3s; }
+.small { font-size: 12.5px; }
+.card-line { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--kage); border-radius: 14px; padding: 18px; display: grid; gap: 12px; }
+.card-line.lbl-about, .card-line.lbl-none { border-left-color: var(--warn); }
+.card-line.lbl-en, .card-line.lbl-hinglish, .card-line.lbl-fillers, .card-line.lbl-names { border-left-color: var(--ok); }
+.card-line.rec { box-shadow: 0 0 0 3px rgba(255,90,95,0.35); }
+.card-line .hint { font-weight: 700; font-size: 13px; opacity: 0.75; }
+.card-line .say { font-size: 22px; font-weight: 600; line-height: 1.35; margin: 0; }
+.row-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.recbtn { background: var(--rec); border-color: var(--rec); color: #fff; }
+.recbtn:hover { background: #ff7276; }
+.stopbtn { background: #222; color: #fff; }
+.runrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.items li.bad { box-shadow: inset 3px 0 0 var(--rec); }
 input.words { font: inherit; font-size: 13px; padding: 7px 9px; border-radius: 8px; border: 1px solid rgba(127,127,127,0.35); background: var(--card); color: inherit; width: 260px; }
 
 /* settings */

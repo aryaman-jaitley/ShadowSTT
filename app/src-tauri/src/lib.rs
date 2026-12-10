@@ -5,6 +5,7 @@ mod intent;
 mod history;
 mod paste;
 mod settings;
+mod testlab;
 
 use serde::Serialize;
 use std::path::PathBuf;
@@ -998,7 +999,12 @@ pub fn run() {
             list_mics,
             pause_hotkey,
             quit_app,
-            kage_recent
+            kage_recent,
+            testlab::test_recorded,
+            testlab::test_rec_start,
+            testlab::test_rec_stop,
+            testlab::test_rec_cancel,
+            testlab::test_run
         ])
         .build(tauri::generate_context!())
         .expect("error while building the app");

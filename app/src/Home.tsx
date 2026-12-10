@@ -4,6 +4,7 @@ import { listen } from "@tauri-apps/api/event";
 import { WithFillers } from "./fillers";
 import SettingsPanel, { Keys } from "./SettingsPanel";
 import KagePanel from "./KagePanel";
+import TestLab from "./TestLab";
 import { Settings, getSettings } from "./settings";
 
 type Entry = {
@@ -17,7 +18,7 @@ export default function Home() {
   const [engine, setEngine] = useState<Engine>({ ready: false, message: "Starting the speech engine…" });
   const [copied, setCopied] = useState<number | null>(null);
   const [showRaw, setShowRaw] = useState(false);
-  const [tab, setTab] = useState<"history" | "kage" | "settings">("history");
+  const [tab, setTab] = useState<"history" | "kage" | "lab" | "settings">("history");
   const [cfg, setCfg] = useState<Settings | null>(null);
 
   const refresh = () => invoke<Entry[]>("list_history").then(setItems);
@@ -59,10 +60,11 @@ export default function Home() {
       <nav className="tabs" role="tablist">
         <button role="tab" aria-selected={tab === "history"} className={tab === "history" ? "on" : ""} onClick={() => setTab("history")}>History</button>
         <button role="tab" aria-selected={tab === "kage"} className={tab === "kage" ? "on" : ""} onClick={() => setTab("kage")}>Kage{cfg?.hands_free && <span className="live-dot" aria-label="listening" />}</button>
+        <button role="tab" aria-selected={tab === "lab"} className={tab === "lab" ? "on" : ""} onClick={() => setTab("lab")}>Test lab</button>
         <button role="tab" aria-selected={tab === "settings"} className={tab === "settings" ? "on" : ""} onClick={() => setTab("settings")}>Settings</button>
       </nav>
 
-      {tab === "kage" ? <KagePanel cfg={cfg} /> : tab === "settings" ? <SettingsPanel /> : (
+      {tab === "kage" ? <KagePanel cfg={cfg} /> : tab === "lab" ? <TestLab /> : tab === "settings" ? <SettingsPanel /> : (
       <section className="hist">
         <div className="histhead">
           <label className="toggle"><input id="show-raw" type="checkbox" checked={showRaw} onChange={(e) => setShowRaw(e.target.checked)} /> Show what was heard, fillers included</label>

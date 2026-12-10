@@ -24,7 +24,7 @@ use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter, Manager};
 
 /// The hint Whisper reads before the audio, so it spells the name "Kage".
-const KAGE_PROMPT: &str = "Kage, what's up? Hey Kage. Okay Kage, thanks.";
+pub const KAGE_PROMPT: &str = "Kage, what's up? Hey Kage. Okay Kage, thanks.";
 
 const FRAME_MS: usize = 30;
 const START_FRAMES: usize = 3; // 90 ms of voice starts an utterance
